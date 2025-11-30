@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Recommender Demo</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2 {
+            margin-top: 0;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .product-card h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .price {
+            color: #94a3b8;
+        }
+
+        .score {
+            font-size: 0.8rem;
+            color: #10b981;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Login View -->
+        <div id="login-view" class="card">
+            <h1>Welcome</h1>
+            <p>Enter your username or choose a demo user to start exploring.</p>
+
+            <div id="demo-users" class="grid" style="margin-bottom: 2rem;">
+                <!-- Demo users will be injected here -->
+            </div>
+
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <p style="font-size: 0.9rem; color: #94a3b8;">Or login manually:</p>
+                <input type="text" id="username" placeholder="Username (e.g. User1)">
+                <button onclick="login()">Login</button>
+            </div>
+        </div>
+
+        <!-- Interest View -->
+        <div id="interest-view" class="card hidden">
+            <h2>Select an Interest</h2>
+            <div class="grid">
+                <button onclick="selectInterest('Electronics')">Electronics</button>
+                <button onclick="selectInterest('Fitness')">Fitness</button>
+                <button onclick="selectInterest('Gardening')">Gardening</button>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="hidden">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Recommended for You</h2>
+                    <button onclick="getRecommendations()">Refresh Recommendations</button>
+                </div>
+                <div id="rec-grid" class="grid"></div>
+            </div>
+
+            <div class="card">
+                <h2>Your Wishlist</h2>
+                <div id="wishlist-grid" class="grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentInterest = null;
+
+        // Load demo users on start
+        window.onload = async function () {
+            try {
+                const res = await fetch('/api/demo_users');
+                const users = await res.json();
+                const container = document.getElementById('demo-users');
+                container.innerHTML = users.map(u => `
+                    <button onclick="login('${u.id}')" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); text-align:left;">
+                        <div style="font-size:1.1rem;">${u.id}</div>
+                        <div style="font-size:0.8rem; color:#94a3b8; font-weight:normal;">${u.description}</div>
+                    </button>
+                `).join('');
+            } catch (e) {
+                console.error("Failed to load demo users", e);
+            }
+        };
+
+        async function login(usernameOverride) {
+            const username = usernameOverride || document.getElementById('username').value;
+            if (!username) return alert('Please enter a username');
+
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username })
+            });
+            const data = await res.json();
+            currentUser = data.user_id;
+
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('interest-view').classList.remove('hidden');
+        }
+
+        async function selectInterest(interest) {
+            currentInterest = interest;
+            // Track interest
+            await fetch('/api/track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: currentUser,
+                    event_type: 'interest',
+                    interest: interest
+                })
+            });
+
+            document.getElementById('interest-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            getRecommendations();
+        }
+
+        async function getRecommendations() {
+            const res = await fetch('/api/recommend', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: currentUser,
+                    limit: 6
+                })
+            });
+            const recs = await res.json();
+            renderProducts(recs, 'rec-grid', true);
+        }
+
+        async function addToWishlist(product) {
+            await fetch('/api/track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: currentUser,
+                    event_type: 'wishlist',
+                    product_id: product.id
+                })
+            });
+
+            // Add to UI immediately
+            const wishlistGrid = document.getElementById('wishlist-grid');
+            wishlistGrid.innerHTML += createProductCard(product, false);
+
+            // Refresh recs to show boosting effect
+            getRecommendations();
+        }
+
+        function renderProducts(products, elementId, isRec) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = products.map(p => createProductCard(p, isRec)).join('');
+        }
+        cursor: pointer;
+        font - weight: 600;
+        transition: transform 0.1s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .grid {
+            display: grid;
+            grid - template - columns: repeat(auto - fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .product - card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border - radius: 8px;
+            display: flex;
+            flex - direction: column;
+            gap: 0.5rem;
+        }
+
+        .product - card h3 {
+            margin: 0;
+            font - size: 1.1rem;
+        }
+
+        .price {
+            color: #94a3b8;
+        }
+
+        .score {
+            font - size: 0.8rem;
+            color: #10b981;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border - radius: 8px;
+            color: white;
+            width: 100 %;
+            box - sizing: border - box;
+            margin - bottom: 1rem;
+        }
+    </style >
+</head >
+
+            <body>
+                <div class="container">
+        <!-- Login View -->
+                    <div id="login-view" class="card">
+                        <h1>Welcome</h1>
+                        <p>Enter your username or choose a demo user to start exploring.</p>
+
+                        <div id="demo-users" class="grid" style="margin-bottom: 2rem;">
+                            <!-- Demo users will be injected here -->
+                        </div>
+
+                        <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                            <p style="font-size: 0.9rem; color: #94a3b8;">Or login manually:</p>
+                            <input type="text" id="username" placeholder="Username (e.g. User1)">
+                                <button onclick="login()">Login</button>
+                        </div>
+                    </div>
+
+                    <!-- Interest View -->
+                    <div id="interest-view" class="card hidden">
+                        <h2>Select an Interest</h2>
+                        <div class="grid">
+                            <button onclick="selectInterest('Electronics')">Electronics</button>
+                            <button onclick="selectInterest('Fitness')">Fitness</button>
+                            <button onclick="selectInterest('Gardening')">Gardening</button>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard View -->
+                    <div id="dashboard-view" class="hidden">
+                        <div class="card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h2>Recommended for You</h2>
+                                <button onclick="getRecommendations()">Refresh Recommendations</button>
+                            </div>
+                            <div id="rec-grid" class="grid"></div>
+                        </div>
+
+                        <div class="card">
+                            <h2>Your Wishlist</h2>
+                            <div id="wishlist-grid" class="grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    let currentUser = null;
+                    let currentInterest = null;
+
+                    // Load demo users on start
+                    window.onload = async function () {
+            try {
+                const res = await fetch('/api/demo_users');
+                    const users = await res.json();
+                    const container = document.getElementById('demo-users');
+                container.innerHTML = users.map(u => `
+                    <button onclick="login('${u.id}')" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); text-align:left;">
+                        <div style="font-size:1.1rem;">${u.id}</div>
+                        <div style="font-size:0.8rem; color:#94a3b8; font-weight:normal;">${u.description}</div>
+                    </button>
+                    `).join('');
+            } catch (e) {
+                        console.error("Failed to load demo users", e);
+            }
+        };
+
+                    async function login(usernameOverride) {
+            const username = usernameOverride || document.getElementById('username').value;
+                    if (!username) return alert('Please enter a username');
+
+                    const res = await fetch('/api/login', {
+                        method: 'POST',
+                    headers: {'Content-Type': 'application/json' },
+                    body: JSON.stringify({username})
+            });
+                    const data = await res.json();
+                    currentUser = data.user_id;
+
+                    document.getElementById('login-view').classList.add('hidden');
+                    document.getElementById('interest-view').classList.remove('hidden');
+        }
+
+                    async function selectInterest(interest) {
+                        currentInterest = interest;
+                    // Track interest
+                    await fetch('/api/track', {
+                        method: 'POST',
+                    headers: {'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: currentUser,
+                    event_type: 'interest',
+                    interest: interest
+                })
+            });
+
+                    document.getElementById('interest-view').classList.add('hidden');
+                    document.getElementById('dashboard-view').classList.remove('hidden');
+                    getRecommendations();
+        }
+
+                    async function getRecommendations() {
+            const res = await fetch('/api/recommend', {
+                        method: 'POST',
+                    headers: {'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: currentUser,
+                    limit: 6
+                })
+            });
+                    const recs = await res.json();
+                    renderProducts(recs, 'rec-grid', true);
+        }
+
+                    async function addToWishlist(product) {
+                        await fetch('/api/track', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                user_id: currentUser,
+                                event_type: 'wishlist',
+                                product_id: product.id
+                            })
+                        });
+
+                    // Add to UI immediately
+                    const wishlistGrid = document.getElementById('wishlist-grid');
+                    wishlistGrid.innerHTML += createProductCard(product, false);
+
+                    // Refresh recs to show boosting effect
+                    getRecommendations();
+        }
+
+                    function renderProducts(products, elementId, isRec) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = products.map(p => createProductCard(p, isRec)).join('');
+        }
+
+                    function createProductCard(p, isRec) {
+            // Serialize product for onclick
+            const pStr = JSON.stringify(p).replace(/"/g, '&quot;');
+                    return `
+                    <div class="product-card">
+                        <img src="${p.image}" alt="${p.name}" style="width:100%; border-radius:4px; margin-bottom:0.5rem;">
+                            <h3>${p.name}</h3>
+                            <div class="price">$${p.price}</div>
+                            ${isRec ? `<div class="score">Score: ${p.score.toFixed(2)}</div>` : ''}
+                            ${isRec ? `<button onclick="addToWishlist(${pStr})" style="font-size:0.8rem; padding:5px;">Add to Wishlist</button>` : ''}
+                    </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

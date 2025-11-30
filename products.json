@@ -1,0 +1,182 @@
+[
+  {
+    "id": "p1",
+    "name": "Wireless Headphones",
+    "category": "Electronics",
+    "price": 99.99,
+    "tags": [
+      "audio",
+      "wireless",
+      "music"
+    ],
+    "image": "https://placehold.co/300x200?text=Headphones"
+  },
+  {
+    "id": "p2",
+    "name": "Smart Watch",
+    "category": "Electronics",
+    "price": 199.99,
+    "tags": [
+      "wearable",
+      "fitness",
+      "tech"
+    ],
+    "image": "https://placehold.co/300x200?text=Smart+Watch"
+  },
+  {
+    "id": "p3",
+    "name": "4K Monitor",
+    "category": "Electronics",
+    "price": 299.99,
+    "tags": [
+      "display",
+      "work",
+      "tech"
+    ],
+    "image": "https://placehold.co/300x200?text=4K+Monitor"
+  },
+  {
+    "id": "p4",
+    "name": "Gaming Mouse",
+    "category": "Electronics",
+    "price": 49.99,
+    "tags": [
+      "gaming",
+      "tech",
+      "accessory"
+    ],
+    "image": "https://placehold.co/300x200?text=Gaming+Mouse"
+  },
+  {
+    "id": "p5",
+    "name": "Bluetooth Speaker",
+    "category": "Electronics",
+    "price": 79.99,
+    "tags": [
+      "audio",
+      "wireless",
+      "music"
+    ],
+    "image": "https://placehold.co/300x200?text=Speaker"
+  },
+  {
+    "id": "p6",
+    "name": "Yoga Mat",
+    "category": "Fitness",
+    "price": 29.99,
+    "tags": [
+      "exercise",
+      "home",
+      "gym"
+    ],
+    "image": "https://placehold.co/300x200?text=Yoga+Mat"
+  },
+  {
+    "id": "p7",
+    "name": "Dumbbells Set",
+    "category": "Fitness",
+    "price": 59.99,
+    "tags": [
+      "weights",
+      "strength",
+      "gym"
+    ],
+    "image": "https://placehold.co/300x200?text=Dumbbells"
+  },
+  {
+    "id": "p8",
+    "name": "Running Shoes",
+    "category": "Fitness",
+    "price": 89.99,
+    "tags": [
+      "running",
+      "shoes",
+      "wearable"
+    ],
+    "image": "https://placehold.co/300x200?text=Running+Shoes"
+  },
+  {
+    "id": "p9",
+    "name": "Resistance Bands",
+    "category": "Fitness",
+    "price": 19.99,
+    "tags": [
+      "exercise",
+      "home",
+      "strength"
+    ],
+    "image": "https://placehold.co/300x200?text=Bands"
+  },
+  {
+    "id": "p10",
+    "name": "Water Bottle",
+    "category": "Fitness",
+    "price": 14.99,
+    "tags": [
+      "accessory",
+      "hydration",
+      "gym"
+    ],
+    "image": "https://placehold.co/300x200?text=Water+Bottle"
+  },
+  {
+    "id": "p11",
+    "name": "Garden Trowel",
+    "category": "Gardening",
+    "price": 12.99,
+    "tags": [
+      "tools",
+      "digging",
+      "plants"
+    ],
+    "image": "https://placehold.co/300x200?text=Trowel"
+  },
+  {
+    "id": "p12",
+    "name": "Pruning Shears",
+    "category": "Gardening",
+    "price": 24.99,
+    "tags": [
+      "tools",
+      "cutting",
+      "plants"
+    ],
+    "image": "https://placehold.co/300x200?text=Shears"
+  },
+  {
+    "id": "p13",
+    "name": "Plant Pots",
+    "category": "Gardening",
+    "price": 34.99,
+    "tags": [
+      "container",
+      "decor",
+      "plants"
+    ],
+    "image": "https://placehold.co/300x200?text=Plant+Pots"
+  },
+  {
+    "id": "p14",
+    "name": "Watering Can",
+    "category": "Gardening",
+    "price": 19.99,
+    "tags": [
+      "tools",
+      "water",
+      "plants"
+    ],
+    "image": "https://placehold.co/300x200?text=Watering+Can"
+  },
+  {
+    "id": "p15",
+    "name": "Organic Fertilizer",
+    "category": "Gardening",
+    "price": 15.99,
+    "tags": [
+      "care",
+      "soil",
+      "plants"
+    ],
+    "image": "https://placehold.co/300x200?text=Fertilizer"
+  }
+]
